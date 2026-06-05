@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessibility Audit Coverage Matrix</title>
+<style>
+  :root {
+    --ink: #1d2433;
+    --muted: #54607a;
+    --line: #d4dae6;
+    --bg: #f7f9fc;
+    --card: #ffffff;
+    --accent: #2b5cd9;
+    --accent-ink: #ffffff;
+    --a: #1f7a4d;
+    --aa: #8a5a00;
+    --new: #b03060;
+    --focus: #1140c0;
+    --na-bg: #f1f3f9;
+    --na-ink: #9aa3b5;
+    --todo-bg: #eaf1ff;
+    --todo-ink: #1f49bb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+  header.page { margin-bottom: 1.5rem; }
+  h1 { font-size: 1.7rem; margin: 0 0 .35rem; }
+  .lede { color: var(--muted); margin: 0 0 .25rem; max-width: 66ch; }
+  .kicker { font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin: 0 0 .4rem; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 1.25rem 1.35rem;
+    margin: 0 0 1.25rem;
+  }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  legend { font-weight: 700; font-size: 1.05rem; padding: 0; margin: 0 0 .25rem; }
+  .hint { color: var(--muted); font-size: .92rem; margin: 0 0 1rem; }
+
+  .pick-group { margin: 0 0 1.1rem; }
+  .pick-group h3 { font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); margin: 0 0 .5rem; }
+  .grid {
+    display: grid;
+    gap: .55rem;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: .55rem .65rem;
+    background: #fff;
+    cursor: pointer;
+  }
+  .opt:hover { border-color: var(--accent); }
+  .opt input { margin-top: .15rem; width: 1.1rem; height: 1.1rem; flex: 0 0 auto; }
+  .opt .label { font-weight: 600; }
+  .opt .desc { display: block; color: var(--muted); font-size: .8rem; font-weight: 400; }
+  .opt.locked { background: #eef3ff; border-color: #c3d2f5; cursor: default; }
+  .opt.locked .tag-always { display: inline-block; font-size: .66rem; font-weight: 700; color: var(--accent); border: 1px solid #c3d2f5; border-radius: 999px; padding: 0 .45rem; margin-left: .35rem; vertical-align: middle; }
+
+  .meta-row { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.25rem 0 0; }
+  .meta-row label { display: flex; flex-direction: column; font-size: .85rem; font-weight: 600; color: var(--muted); gap: .25rem; }
+  .meta-row input { font: inherit; padding: .45rem .55rem; border: 1px solid var(--line); border-radius: 8px; min-width: 240px; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1.25rem; }
+  button {
+    font: inherit; font-weight: 700;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    padding: .6rem 1.1rem;
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-primary:hover { background: #1f49bb; }
+  .btn-ghost { background: #fff; border-color: var(--line); color: var(--ink); }
+  .btn-ghost:hover { border-color: var(--accent); }
+
+  #summary { margin: 0; font-weight: 600; }
+  #summary .count { color: var(--accent); }
+  .legend { color: var(--muted); font-size: .85rem; margin: .35rem 0 0; }
+  .legend .na-key { display: inline-block; background: var(--na-bg); color: var(--na-ink); border-radius: 5px; padding: 0 .4rem; font-weight: 700; }
+  .legend .todo-key { display: inline-block; background: var(--todo-bg); color: var(--todo-ink); border-radius: 999px; padding: 0 .5rem; font-weight: 800; }
+
+  .matrix-scroll { overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin: 1rem 0 0; }
+  table.matrix { border-collapse: separate; border-spacing: 0; width: 100%; font-size: .9rem; }
+  table.matrix caption { text-align: left; padding: .25rem .25rem .6rem; color: var(--muted); font-size: .85rem; }
+  table.matrix th, table.matrix td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: .45rem .55rem; text-align: center; vertical-align: middle; }
+  table.matrix thead th { background: #eef3ff; font-size: .8rem; line-height: 1.25; position: sticky; top: 0; z-index: 2; }
+  table.matrix th[scope=row] { text-align: left; font-weight: 600; background: #fafbfe; position: sticky; left: 0; z-index: 1; white-space: nowrap; }
+  table.matrix thead th:first-child { left: 0; z-index: 3; }
+  table.matrix tbody tr:last-child th, table.matrix tbody tr:last-child td { border-bottom: 0; }
+  table.matrix th:last-child, table.matrix td:last-child { border-right: 0; }
+  td.na { background: var(--na-bg); color: var(--na-ink); font-weight: 700; font-size: .82rem; }
+  td.todo { background: #fff; padding: .3rem; }
+  td.todo button {
+    width: 2.1rem; height: 2.1rem; padding: 0; border-radius: 999px;
+    background: var(--todo-bg); color: var(--todo-ink); border: 1px solid #c3d2f5;
+    font-weight: 800; font-size: .9rem;
+  }
+  td.todo button:hover { background: #d9e6ff; border-color: var(--accent); }
+  td.todo button[aria-expanded="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  tr.page-row th[scope=row] { background: #eef3ff; }
+
+  #drill { margin: 1.25rem 0 0; border: 1px solid var(--line); border-radius: 10px; padding: 1.1rem 1.2rem; background: #fff; }
+  #drill h3 { margin: 0 0 .2rem; font-size: 1.15rem; }
+  #drill .drill-sub { color: var(--muted); font-size: .88rem; margin: 0 0 .9rem; }
+  #drill .drill-close { margin-top: 1rem; }
+
+  ul.checks { list-style: none; margin: 0; padding: 0; }
+  ul.checks li {
+    display: grid;
+    grid-template-columns: 1.4rem 1fr;
+    gap: .65rem;
+    padding: .6rem 0;
+    border-bottom: 1px solid #eef1f7;
+  }
+  ul.checks li:last-child { border-bottom: 0; }
+  ul.checks input[type=checkbox] { width: 1.2rem; height: 1.2rem; margin-top: .15rem; }
+  .crit-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; }
+  .sc-num { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .sc-name { font-weight: 600; }
+  .badge { font-size: .66rem; font-weight: 800; letter-spacing: .03em; border-radius: 999px; padding: .05rem .5rem; border: 1px solid currentColor; }
+  .badge.A { color: var(--a); }
+  .badge.AA { color: var(--aa); }
+  .badge.new { color: var(--new); }
+  .crit-check { color: var(--ink); font-size: .92rem; margin: .15rem 0 0; }
+
+  .appendix { margin-top: 1.5rem; }
+  .appendix .ap-row { margin: 0 0 1.4rem; }
+  .appendix .ap-row > h3 { font-size: 1.1rem; margin: 0 0 .5rem; border-bottom: 2px solid var(--line); padding-bottom: .3rem; }
+  .appendix .ap-pass { margin: 0 0 .8rem; }
+  .appendix .ap-pass > h4 { font-size: .95rem; margin: .2rem 0 .1rem; color: var(--accent); }
+  .print-only { display: none; }
+
+  .empty { color: var(--muted); padding: 1rem 0; }
+  footer.page { color: var(--muted); font-size: .82rem; margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  @media print {
+    body { background: #fff; }
+    .no-print { display: none !important; }
+    .wrap { max-width: none; padding: 0; }
+    .panel { border: 0; padding: 0; margin-bottom: 1rem; }
+    .matrix-scroll { overflow: visible; border: 1px solid #000; }
+    table.matrix thead th, table.matrix th[scope=row] { position: static; }
+    .print-only { display: block; }
+    #drill { display: none; }
+    a { color: #000; text-decoration: none; }
+    ul.checks input[type=checkbox] { -webkit-appearance: none; appearance: none; border: 1.5px solid #000; border-radius: 3px; }
+    /* Keep headings with the content that follows so they are never orphaned at the foot of a page. */
+    .appendix h2, .appendix h3, .appendix h4 { break-after: avoid; page-break-after: avoid; break-inside: avoid; }
+    .appendix ul.checks li { break-inside: avoid; page-break-inside: avoid; }
+    table.matrix tr { break-inside: avoid; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <p class="kicker">Scope &middot; Slice &middot; Track</p>
+    <h1>Accessibility Audit Coverage Matrix</h1>
+    <p class="lede">Pick the components on a page and this builds a coverage matrix: every component crossed with every testing pass, so you can see exactly what to test and track that nothing in scope is left blank.</p>
+    <p class="lede">Covers WCAG 2.2 Level A and AA. A starting point for scoping, not a conformance guarantee. The component-to-criteria mapping is an opinionated default, not a substitute for auditor judgment.</p>
+  </header>
+
+  <form id="builder" class="panel no-print">
+    <fieldset>
+      <legend>1. What is on this page?</legend>
+      <p class="hint">The <strong>Page</strong> component is always included. It carries the page-level and global checks, plus the contrast, focus, and reflow checks for any text or layout that is not inside a listed component. Tick everything else the page contains.</p>
+      <div id="component-grid"></div>
+    </fieldset>
+
+    <div class="meta-row">
+      <label>Page name or URL (optional)
+        <input type="text" id="page-name" placeholder="e.g. Checkout step 2" autocomplete="off">
+      </label>
+      <label>Auditor (optional)
+        <input type="text" id="auditor" placeholder="Your name" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="controls">
+      <button type="submit" class="btn-primary">Build matrix</button>
+    </div>
+  </form>
+
+  <section id="output-panel" class="panel" hidden>
+    <div class="no-print" style="display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; align-items:flex-start; margin-bottom:.5rem;">
+      <div>
+        <p id="summary"></p>
+        <p class="legend"><span class="na-key">n/a</span> does not apply to this component &middot; <span class="todo-key">3</span> number of checks to perform (select a cell to open its checklist).</p>
+      </div>
+      <div style="display:flex; gap:.6rem; flex-wrap:wrap;">
+        <button type="button" class="btn-ghost" id="csv-btn">Download CSV</button>
+        <button type="button" class="btn-ghost" id="print-btn">Print / Save as PDF</button>
+      </div>
+    </div>
+    <div id="plan-meta" class="legend" style="margin-bottom:.5rem;"></div>
+
+    <div class="matrix-scroll" id="matrix-scroll" tabindex="0" role="group" aria-label="Coverage matrix (scrollable)">
+      <div id="matrix"></div>
+    </div>
+
+    <div id="drill" class="no-print" hidden aria-live="polite"></div>
+
+    <div id="appendix" class="appendix print-only" aria-hidden="true"></div>
+  </section>
+
+  <footer class="page">
+    <p><strong>How to use it:</strong> build the matrix for one representative page, work each cell that has checks, and reuse the same component selections for every page that shares those components. No blank cells in scope means you covered it.</p>
+    <p>Reference: <a href="https://www.w3.org/WAI/WCAG22/quickref/?levels=a%2Caa" target="_blank" rel="noopener">WCAG 2.2 Quick Reference (Level A and AA)</a>. Each check names what to look for; the Quick Reference has the full technique list.</p>
+  </footer>
+
+</div>
+
+<script>
+/* ===== Pass columns ===== */
+const PASSES = ["Automated scan", "Keyboard", "Screen reader", "Visual", "Zoom & reflow", "Cognitive & content", "Form-specific"];
+
+/* ===== Check factories: each fixes (sc, name, level, pass) and takes the check text =====
+   Editing coverage = adding K.<sc>("...") entries to the component arrays below. */
+function f(sc, name, level, pass, isNew) {
+  return function (check) {
+    const o = { sc: sc, name: name, level: level, pass: pass, check: check };
+    if (isNew) o.isNew = true;
+    return o;
+  };
+}
+const K = {
+  auto:          function (check) { return { sc: null, name: "Automated scan", level: null, pass: "Automated scan", check: check }; },
+  altSR:         f("1.1.1", "Non-text Content", "A", "Screen reader"),
+  altContent:    f("1.1.1", "Non-text Content", "A", "Cognitive & content"),
+  transcript:    f("1.2.1", "Audio-only and Video-only (Prerecorded)", "A", "Cognitive & content"),
+  captions:      f("1.2.2", "Captions (Prerecorded)", "A", "Cognitive & content"),
+  mediaAlt:      f("1.2.3", "Audio Description or Media Alternative (Prerecorded)", "A", "Cognitive & content"),
+  audioDesc:     f("1.2.5", "Audio Description (Prerecorded)", "AA", "Cognitive & content"),
+  infoRel:       f("1.3.1", "Info and Relationships", "A", "Screen reader"),
+  sequence:      f("1.3.2", "Meaningful Sequence", "A", "Screen reader"),
+  sensory:       f("1.3.3", "Sensory Characteristics", "A", "Cognitive & content"),
+  orientation:   f("1.3.4", "Orientation", "AA", "Zoom & reflow"),
+  inputPurpose:  f("1.3.5", "Identify Input Purpose", "AA", "Form-specific"),
+  useColor:      f("1.4.1", "Use of Color", "A", "Visual"),
+  audioControl:  f("1.4.2", "Audio Control", "A", "Keyboard"),
+  contrast:      f("1.4.3", "Contrast (Minimum)", "AA", "Visual"),
+  resize:        f("1.4.4", "Resize Text", "AA", "Zoom & reflow"),
+  imagesOfText:  f("1.4.5", "Images of Text", "AA", "Visual"),
+  reflow:        f("1.4.10", "Reflow", "AA", "Zoom & reflow"),
+  nonText:       f("1.4.11", "Non-text Contrast", "AA", "Visual"),
+  textSpacing:   f("1.4.12", "Text Spacing", "AA", "Zoom & reflow"),
+  hoverFocus:    f("1.4.13", "Content on Hover or Focus", "AA", "Keyboard"),
+  keyboard:      f("2.1.1", "Keyboard", "A", "Keyboard"),
+  noTrap:        f("2.1.2", "No Keyboard Trap", "A", "Keyboard"),
+  charKeys:      f("2.1.4", "Character Key Shortcuts", "A", "Keyboard"),
+  timing:        f("2.2.1", "Timing Adjustable", "A", "Cognitive & content"),
+  pauseKb:       f("2.2.2", "Pause, Stop, Hide", "A", "Keyboard"),
+  pauseVis:      f("2.2.2", "Pause, Stop, Hide", "A", "Visual"),
+  flashes:       f("2.3.1", "Three Flashes or Below Threshold", "A", "Visual"),
+  bypass:        f("2.4.1", "Bypass Blocks", "A", "Keyboard"),
+  pageTitle:     f("2.4.2", "Page Titled", "A", "Cognitive & content"),
+  focusOrder:    f("2.4.3", "Focus Order", "A", "Keyboard"),
+  linkPurpose:   f("2.4.4", "Link Purpose (In Context)", "A", "Cognitive & content"),
+  multipleWays:  f("2.4.5", "Multiple Ways", "AA", "Cognitive & content"),
+  headingsLabels:f("2.4.6", "Headings and Labels", "AA", "Cognitive & content"),
+  focusVisible:  f("2.4.7", "Focus Visible", "AA", "Visual"),
+  notObscured:   f("2.4.11", "Focus Not Obscured (Minimum)", "AA", "Visual", true),
+  pointerGestures:f("2.5.1", "Pointer Gestures", "A", "Keyboard"),
+  labelInName:   f("2.5.3", "Label in Name", "A", "Screen reader"),
+  dragging:      f("2.5.7", "Dragging Movements", "AA", "Keyboard", true),
+  targetSize:    f("2.5.8", "Target Size (Minimum)", "AA", "Visual", true),
+  langPage:      f("3.1.1", "Language of Page", "A", "Screen reader"),
+  langParts:     f("3.1.2", "Language of Parts", "AA", "Screen reader"),
+  onInput:       f("3.2.2", "On Input", "A", "Cognitive & content"),
+  consistentNav: f("3.2.3", "Consistent Navigation", "AA", "Cognitive & content"),
+  consistentId:  f("3.2.4", "Consistent Identification", "AA", "Cognitive & content"),
+  consistentHelp:f("3.2.6", "Consistent Help", "A", "Cognitive & content", true),
+  errIdSR:       f("3.3.1", "Error Identification", "A", "Screen reader"),
+  errId:         f("3.3.1", "Error Identification", "A", "Form-specific"),
+  labels:        f("3.3.2", "Labels or Instructions", "A", "Form-specific"),
+  errSuggest:    f("3.3.3", "Error Suggestion", "AA", "Form-specific"),
+  errPrevent:    f("3.3.4", "Error Prevention (Legal, Financial, Data)", "AA", "Form-specific"),
+  redundant:     f("3.3.7", "Redundant Entry", "A", "Form-specific", true),
+  auth:          f("3.3.8", "Accessible Authentication (Minimum)", "AA", "Form-specific", true),
+  nrv:           f("4.1.2", "Name, Role, Value", "A", "Screen reader"),
+  status:        f("4.1.3", "Status Messages", "AA", "Screen reader")
+};
+
+/* ===== Page (always on) ===== */
+const PAGE = {
+  id: "page", label: "Page", always: true,
+  desc: "Always included. Page-level and global checks.",
+  checks: [
+    K.auto("Run an automated checker (axe, WAVE, Lighthouse, or similar) across the page."),
+    K.bypass("A skip link (or landmarks) lets you jump past repeated navigation."),
+    K.keyboard("Every interactive element on the page works with the keyboard alone."),
+    K.focusOrder("Tab order across the page follows the reading order."),
+    K.noTrap("Focus can always move away from any element."),
+    K.charKeys("Any single-character shortcuts can be turned off or remapped."),
+    K.infoRel("Headings, lists, and landmark regions use real semantics, not styled divs."),
+    K.sequence("The DOM and reading order match the visual order."),
+    K.langPage("The page language is set and correct on the html element."),
+    K.langParts("Passages in another language are marked with a lang attribute."),
+    K.contrast("Body text, headings, footer, and any text not inside a listed component meet 4.5:1 (3:1 for large text)."),
+    K.nonText("Page-chrome controls and boundaries (header, footer, page frame) meet 3:1."),
+    K.focusVisible("Tabbing through page-level elements (skip link, header and footer links) shows a visible focus indicator."),
+    K.notObscured("The focused element is never hidden behind sticky headers, banners, or chat widgets."),
+    K.targetSize("Page-level interactive targets are at least 24 by 24 CSS px, or have enough spacing."),
+    K.flashes("Nothing flashes more than three times per second."),
+    K.reflow("The overall page layout has no horizontal scroll at 320 CSS px wide / 400% zoom."),
+    K.resize("Page body text scales to 200% with no loss of content or function."),
+    K.textSpacing("Increasing text spacing causes no clipping or overlap anywhere on the page."),
+    K.orientation("Works in both portrait and landscape."),
+    K.pageTitle("The page has a unique title that describes it."),
+    K.headingsLabels("Headings and labels describe their topic or purpose."),
+    K.multipleWays("The page can be reached more than one way (navigation, search, sitemap)."),
+    K.consistentNav("Navigation is in the same relative order on every page."),
+    K.consistentId("Components with the same function are labeled consistently."),
+    K.consistentHelp("Help mechanisms appear in a consistent location.")
+  ]
+};
+
+/* ===== Components ===== */
+const COMPONENTS = [
+  { id: "nav", label: "Navigation menu", desc: "Header nav, dropdown and flyout menus", checks: [
+    K.keyboard("The menu opens, navigates, and closes with the keyboard (arrow keys within a menubar where used)."),
+    K.hoverFocus("Flyout submenus are dismissable with Escape, stay open while hovered, and remain visible."),
+    K.nrv("Menu buttons expose expanded and collapsed state; the current page is marked with aria-current."),
+    K.infoRel("The menu sits in a nav landmark and is marked up as a list."),
+    K.contrast("Menu text meets 4.5:1 (3:1 for large text)."),
+    K.nonText("Menu button boundaries, hover and focus states, and any icons meet 3:1."),
+    K.focusVisible("Each menu item and control shows a visible focus indicator."),
+    K.notObscured("A sticky nav does not cover the element focused beneath it."),
+    K.targetSize("Menu items and controls are at least 24 by 24 CSS px, or have enough spacing."),
+    K.useColor("The current or active item is not indicated by color alone."),
+    K.reflow("The menu collapses or wraps without horizontal scroll at 320 CSS px / 400% zoom."),
+    K.resize("Menu text scales to 200% without clipping or loss."),
+    K.linkPurpose("Each item's text conveys where it goes.")
+  ]},
+  { id: "breadcrumb", label: "Breadcrumb", desc: "Breadcrumb trails", checks: [
+    K.keyboard("Breadcrumb links are reachable and activate with the keyboard."),
+    K.infoRel("A nav landmark named Breadcrumb, marked up as an ordered list; separators are not announced as link text."),
+    K.sequence("The order reflects the page hierarchy."),
+    K.nrv("The current page is marked with aria-current and is not a link."),
+    K.contrast("Breadcrumb link and separator text meets 4.5:1 (3:1 for large text)."),
+    K.focusVisible("Each breadcrumb link shows a visible focus indicator."),
+    K.targetSize("Breadcrumb links are at least 24 by 24 CSS px, or have enough spacing."),
+    K.useColor("The current page is not shown by color alone."),
+    K.reflow("The trail wraps without horizontal scroll at 320 CSS px / 400% zoom."),
+    K.resize("Breadcrumb text scales to 200% without clipping or loss."),
+    K.linkPurpose("Link text reflects each level of the hierarchy.")
+  ]},
+  { id: "pagination", label: "Pagination", desc: "Page number controls, next and previous", checks: [
+    K.keyboard("All pagination controls are reachable and operable; focus is not trapped."),
+    K.infoRel("Contained in a navigation region that identifies it as pagination, with an accessible name."),
+    K.nrv("The current page is marked with aria-current; controls use the right button or link role."),
+    K.contrast("Pagination text meets 4.5:1 (3:1 for large text)."),
+    K.nonText("Control boundaries and next and previous arrow icons meet 3:1."),
+    K.focusVisible("Each pagination control shows a visible focus indicator."),
+    K.targetSize("Pagination controls are at least 24 by 24 CSS px, or have enough spacing."),
+    K.useColor("The current page is not shown by color alone."),
+    K.reflow("Pagination wraps without horizontal scroll at 320 CSS px / 400% zoom."),
+    K.resize("Pagination text scales to 200% without clipping or loss."),
+    K.linkPurpose("Control text identifies its purpose (for example Page 2, Next).")
+  ]},
+  { id: "search", label: "Search", desc: "Search field and submit", checks: [
+    K.keyboard("The input and submit control are reachable and operable."),
+    K.infoRel("The label is programmatically associated with the input."),
+    K.nrv("The input and submit control have accessible names."),
+    K.labelInName("The accessible name contains the visible label text."),
+    K.contrast("Input text, label, and button text meet 4.5:1 (3:1 for large text)."),
+    K.nonText("The input border and the search or submit icon meet 3:1."),
+    K.focusVisible("The input and submit control show a visible focus indicator."),
+    K.targetSize("The submit or icon control is at least 24 by 24 CSS px, or has enough spacing."),
+    K.reflow("The search field and button reflow without horizontal scroll at 320 CSS px / 400% zoom."),
+    K.resize("Input and label text scale to 200% without clipping or loss."),
+    K.headingsLabels("The label or button text describes the action."),
+    K.labels("The field has a visible label or recognizable icon; placeholder is not the only label; any required format is stated.")
+  ]},
+  { id: "filters", label: "Search filters / faceted search", desc: "Filter controls, facets", checks: [
+    K.keyboard("All filter controls, and any remove-filter controls, are operable; focus is not trapped."),
+    K.infoRel("Related filters are grouped (fieldset and legend, or an ARIA group)."),
+    K.nrv("Control state (checked, selected, expanded) is conveyed; remove-filter controls have clear names."),
+    K.labelInName("Accessible names contain the visible label text."),
+    K.status("Result count and updates are announced when filters are applied, without moving focus."),
+    K.contrast("Filter labels and values meet 4.5:1 (3:1 for large text)."),
+    K.nonText("Control boundaries, checked and selected states, and icons meet 3:1."),
+    K.focusVisible("Each filter control shows a visible focus indicator."),
+    K.targetSize("Filter controls are at least 24 by 24 CSS px, or have enough spacing."),
+    K.useColor("Selected or active filters are not shown by color alone."),
+    K.reflow("The filter panel reflows without horizontal scroll at 320 CSS px / 400% zoom."),
+    K.resize("Filter text scales to 200% without clipping or loss."),
+    K.headingsLabels("Filter labels describe their purpose."),
+    K.labels("Each filter control has a visible label.")
+  ]},
+  { id: "links", label: "Links", desc: "Text links, calls to action", checks: [
+    K.keyboard("Links are reachable and activate with Enter."),
+    K.nrv("Native anchor with href (or correct role); icon-only links have an accessible name."),
+    K.contrast("Link text meets 4.5:1 (3:1 for large text)."),
+    K.focusVisible("Links show a visible focus indicator."),
+    K.targetSize("Standalone links and calls to action are at least 24 by 24 CSS px (inline links within a sentence are exempt)."),
+    K.useColor("Links are distinguishable from body text by more than color; visited and unvisited states are not color alone."),
+    K.resize("Link text scales to 200% without clipping or loss."),
+    K.linkPurpose("Link text conveys its purpose; no bare click here or read more. Links that open a new window or tab warn the user.")
+  ]},
+  { id: "buttons", label: "Buttons", desc: "Native and custom buttons", checks: [
+    K.keyboard("Buttons are reachable and activate with both Enter and Space."),
+    K.nrv("Native button or role=button; has an accessible name; icon-only buttons have a text alternative; disabled and toggle (aria-pressed) states are conveyed."),
+    K.contrast("Button text meets 4.5:1 (3:1 for large text)."),
+    K.nonText("The button boundary or fill and any icon meet 3:1."),
+    K.focusVisible("Buttons show a visible focus indicator."),
+    K.targetSize("Buttons are at least 24 by 24 CSS px, or have enough spacing."),
+    K.useColor("Button state or purpose is not shown by color alone."),
+    K.resize("Button text scales to 200% without clipping or loss."),
+    K.headingsLabels("Button text describes the action it performs.")
+  ]},
+  { id: "toggles", label: "Toggle buttons", desc: "On and off switches, pressed-state buttons", checks: [
+    K.keyboard("The toggle activates with Enter or Space."),
+    K.nrv("The on and off state is exposed (aria-pressed or aria-checked) and updates when toggled."),
+    K.labelInName("The visible label is contained in the accessible name."),
+    K.contrast("Toggle text meets 4.5:1 (3:1 for large text)."),
+    K.nonText("The toggle track or thumb and any state icon meet 3:1."),
+    K.focusVisible("The toggle shows a visible focus indicator."),
+    K.targetSize("The toggle is at least 24 by 24 CSS px, or has enough spacing."),
+    K.useColor("The on and off state is not shown by color alone."),
+    K.resize("Toggle text scales to 200% without clipping or loss."),
+    K.consistentId("The accessible name stays consistent when the state changes.")
+  ]},
+  { id: "text", label: "Text input fields", desc: "Text inputs, textareas, search and login fields", checks: [
+    K.keyboard("The field is reachable and editable by keyboard, in a logical focus order."),
+    K.infoRel("The label is programmatically tied to the input (for/id or aria); custom inputs expose role, state, and value."),
+    K.errIdSR("The error message is programmatically linked (for example aria-describedby) so it is announced."),
+    K.contrast("Label, input text, and error text meet 4.5:1 (3:1 for large text)."),
+    K.nonText("The input border or boundary meets 3:1 against its surroundings."),
+    K.focusVisible("The field shows a visible focus indicator."),
+    K.targetSize("The field and any associated controls are at least 24 by 24 CSS px, or have enough spacing."),
+    K.useColor("Required and error states are not shown by color alone."),
+    K.reflow("The field and its label reflow without horizontal scroll at 320 CSS px / 400% zoom."),
+    K.resize("Label and input text scale to 200% without clipping or loss."),
+    K.headingsLabels("The label text clearly describes the field's purpose."),
+    K.labels("A visible label says what to enter; placeholder is not the only label."),
+    K.labels("Required fields and any format rules are stated up front, not just on error."),
+    K.errId("Errors are identified in text (not color alone) and point to the field that needs fixing."),
+    K.errSuggest("When the fix is knowable, the message suggests it."),
+    K.errPrevent("Important submissions are reversible, checked, or confirmed."),
+    K.inputPurpose("Common fields (name, email, address) use the right autocomplete."),
+    K.redundant("Information entered earlier is auto-populated or selectable, not re-typed."),
+    K.auth("Login does not require a cognitive test; allow paste and password managers.")
+  ]},
+  { id: "checkbox", label: "Checkboxes", desc: "Single checkboxes and groups", checks: [
+    K.keyboard("Reachable by Tab; toggles with Space."),
+    K.nrv("Native checkbox input or role=checkbox; checked, unchecked, and mixed state is announced; disabled state is conveyed."),
+    K.infoRel("The label is associated; groups are wrapped in fieldset and legend (or an accessible group label)."),
+    K.contrast("Label text meets 4.5:1 (3:1 for large text)."),
+    K.nonText("The checkbox box and its checked indicator meet 3:1."),
+    K.focusVisible("The checkbox shows a visible focus indicator."),
+    K.targetSize("The checkbox and its hit area are at least 24 by 24 CSS px, or have enough spacing."),
+    K.useColor("The checked state is not shown by color alone."),
+    K.resize("Label text scales to 200% without clipping or loss."),
+    K.headingsLabels("The label describes the option."),
+    K.labels("The checkbox has a visible, associated label; related instructions are available."),
+    K.errId("Error states are programmatically associated with the control or group.")
+  ]},
+  { id: "radio", label: "Radio buttons", desc: "Radio groups", checks: [
+    K.keyboard("Reachable by Tab; arrow keys move and select within the group; Space selects."),
+    K.nrv("Native radio input or role=radio; selected state is announced; only one selectable at a time; disabled state conveyed."),
+    K.infoRel("The group is wrapped in fieldset and legend (or an accessible group label)."),
+    K.contrast("Label text meets 4.5:1 (3:1 for large text)."),
+    K.nonText("The radio control and its selected indicator meet 3:1."),
+    K.focusVisible("The radio shows a visible focus indicator."),
+    K.targetSize("The radio and its hit area are at least 24 by 24 CSS px, or have enough spacing."),
+    K.useColor("The selection is not shown by color alone."),
+    K.resize("Label text scales to 200% without clipping or loss."),
+    K.headingsLabels("Each label describes its option; the legend describes the group."),
+    K.labels("Each radio has a visible, associated label."),
+    K.errId("Error states are associated with the group.")
+  ]},
+  { id: "select", label: "Select / dropdown", desc: "Native and custom selects", checks: [
+    K.keyboard("Reachable by Tab; arrow keys navigate options; Enter or Space selects."),
+    K.nrv("Native select or proper ARIA; the selected option is announced; custom selects expose role, name, value, and state; disabled options are conveyed."),
+    K.infoRel("The label is associated with the control."),
+    K.contrast("Label, control, and option text meet 4.5:1 (3:1 for large text)."),
+    K.nonText("The control boundary and dropdown arrow meet 3:1."),
+    K.focusVisible("The control shows a visible focus indicator."),
+    K.targetSize("The control and options are at least 24 by 24 CSS px, or have enough spacing."),
+    K.useColor("The selection or state is not shown by color alone."),
+    K.reflow("The control and its open list reflow without horizontal scroll at 320 CSS px / 400% zoom."),
+    K.resize("Label and option text scale to 200% without clipping or loss."),
+    K.headingsLabels("The label describes the control's purpose."),
+    K.labels("Has a visible label; required state and any instructions are provided."),
+    K.errId("Error states are associated with the control."),
+    K.errSuggest("When the fix is knowable, the message suggests it.")
+  ]},
+  { id: "customwidget", label: "Custom widgets", desc: "Date pickers, comboboxes, sliders", checks: [
+    K.keyboard("Fully keyboard operable; behavior matches the equivalent ARIA APG pattern."),
+    K.dragging("Anything done by dragging (for example a slider thumb) has a single-pointer alternative."),
+    K.nrv("Role, state, and value are exposed and update as the user interacts; a combobox active option is indicated."),
+    K.infoRel("The widget label is associated with it."),
+    K.status("When the widget updates results (for example combobox suggestions), the update is announced."),
+    K.contrast("The widget text and values meet 4.5:1 (3:1 for large text)."),
+    K.nonText("Handles, tracks, boundaries, and state indicators meet 3:1."),
+    K.focusVisible("Each focusable part of the widget shows a visible focus indicator."),
+    K.targetSize("Handles and controls are at least 24 by 24 CSS px, or have enough spacing."),
+    K.useColor("State is not shown by color alone."),
+    K.reflow("The widget (for example a date picker popup) reflows without horizontal scroll at 320 CSS px / 400% zoom."),
+    K.resize("The widget text scales to 200% without clipping or loss."),
+    K.labels("When the widget is an input, it has a label and any needed instructions.")
+  ]},
+  { id: "dragdrop", label: "Drag and drop", desc: "Sortable lists, drag interactions", checks: [
+    K.keyboard("Items can be grabbed, moved, and dropped using the keyboard."),
+    K.dragging("The drag action has a single-pointer (click or tap) alternative."),
+    K.pointerGestures("Operation does not require a precise or path-based pointer gesture."),
+    K.nrv("Draggable items expose an accessible name and role or semantics."),
+    K.status("The user gets feedback when an item is grabbed, moved, or dropped."),
+    K.contrast("Text on draggable items meets 4.5:1 (3:1 for large text)."),
+    K.nonText("Drag handles and drop-target indicators meet 3:1."),
+    K.focusVisible("Draggable items show a visible focus indicator."),
+    K.targetSize("Draggable items and handles are at least 24 by 24 CSS px, or have enough spacing."),
+    K.useColor("Grabbed state and drop target are not shown by color alone."),
+    K.reflow("Drag and drop stays usable without horizontal scroll at 320 CSS px / 400% zoom."),
+    K.resize("Item text scales to 200% without clipping or loss."),
+    K.sensory("Instructions do not rely on shape or position alone (drag the square icon)."),
+    K.labels("Drag instructions are clear and available.")
+  ]},
+  { id: "accordion", label: "Accordions", desc: "Show and hide panels", checks: [
+    K.keyboard("The header is reachable and toggles with Enter or Space."),
+    K.nrv("The header is a button with aria-expanded that updates, and aria-controls pointing to the panel; collapsed content is not exposed."),
+    K.infoRel("The accordion header is marked up as a heading at the correct level."),
+    K.contrast("Header and panel text meet 4.5:1 (3:1 for large text)."),
+    K.nonText("The header boundary and the expand and collapse icon meet 3:1."),
+    K.focusVisible("The header shows a visible focus indicator."),
+    K.targetSize("The header control is at least 24 by 24 CSS px, or has enough spacing."),
+    K.reflow("Header and expanded panel reflow without horizontal scroll at 320 CSS px / 400% zoom."),
+    K.resize("Header and panel text scale to 200% without clipping or loss."),
+    K.headingsLabels("The header text describes the section it reveals.")
+  ]},
+  { id: "tabs", label: "Tabs", desc: "Tabbed panels", checks: [
+    K.keyboard("Arrow keys move between tabs (tab pattern); Enter or Space activates; only the active tab is in the tab order."),
+    K.nrv("tablist, tab, and tabpanel roles; aria-selected on the active tab updates; aria-controls and aria-labelledby link tab and panel."),
+    K.infoRel("Only the active panel is exposed; inactive panel content is not reachable."),
+    K.contrast("Tab and panel text meet 4.5:1 (3:1 for large text)."),
+    K.nonText("Tab boundaries and the selected-tab indicator meet 3:1."),
+    K.focusVisible("Each tab shows a visible focus indicator."),
+    K.targetSize("Tabs are at least 24 by 24 CSS px, or have enough spacing."),
+    K.useColor("The selected tab is not shown by color alone."),
+    K.reflow("The tab list and panel reflow without horizontal scroll at 320 CSS px / 400% zoom."),
+    K.resize("Tab and panel text scale to 200% without clipping or loss."),
+    K.headingsLabels("Each tab name reflects its panel content.")
+  ]},
+  { id: "modal", label: "Modals & dialogs", desc: "Dialogs, drawers, overlays", checks: [
+    K.keyboard("The modal opens and all its controls operate by keyboard; Escape closes it (where appropriate) and a keyboard-reachable Close control exists."),
+    K.focusOrder("Focus moves into the dialog on open and returns to the trigger on close."),
+    K.noTrap("Focus stays inside while open but can always leave by closing."),
+    K.nrv("Uses dialog or alertdialog (or the dialog element) with an accessible name, announced on open."),
+    K.infoRel("Background content is inert or hidden from assistive tech while open."),
+    K.contrast("Dialog text meets 4.5:1 (3:1 for large text)."),
+    K.nonText("Dialog controls, boundaries, and the Close control meet 3:1."),
+    K.focusVisible("Each control inside the dialog shows a visible focus indicator."),
+    K.notObscured("The dialog itself does not hide the focused control behind its own chrome or overlay."),
+    K.targetSize("Dialog controls are at least 24 by 24 CSS px, or have enough spacing."),
+    K.useColor("Information inside the dialog is not conveyed by color alone."),
+    K.reflow("The dialog reflows without horizontal scroll at 320 CSS px / 400% zoom."),
+    K.resize("Dialog text scales to 200% without clipping or loss.")
+  ]},
+  { id: "tooltip", label: "Tooltips", desc: "Hover and focus tooltips", checks: [
+    K.keyboard("The tooltip is triggered by keyboard focus, not hover only, and does not trap focus."),
+    K.hoverFocus("The tooltip is dismissable with Escape without moving the pointer, stays visible while hovered, and persists long enough to read."),
+    K.infoRel("The tooltip is associated with its trigger (aria-describedby) and its content is available to screen readers when shown."),
+    K.nrv("The tooltip is not announced repeatedly or excessively."),
+    K.contrast("Tooltip text meets 4.5:1 (3:1 for large text)."),
+    K.nonText("The trigger (often an icon) and the tooltip boundary meet 3:1."),
+    K.focusVisible("The trigger shows a visible focus indicator."),
+    K.targetSize("The trigger is at least 24 by 24 CSS px, or has enough spacing."),
+    K.reflow("The tooltip reflows without horizontal scroll at 320 CSS px / 400% zoom."),
+    K.resize("Tooltip text scales to 200% without clipping or loss.")
+  ]},
+  { id: "cookie", label: "Cookie / consent banner", desc: "Cookie and consent dialogs", checks: [
+    K.keyboard("Accept, reject, and preferences controls are all keyboard operable; if it is a modal, focus is managed (moves in on open, returns on close) and contained while open."),
+    K.nrv("Identified as a region or dialog with an accessible name; each control has an accessible name describing its action."),
+    K.labelInName("The visible control text is contained in the accessible name."),
+    K.contrast("Banner text meets 4.5:1 (3:1 for large text)."),
+    K.nonText("The banner button boundaries and any icons meet 3:1."),
+    K.focusVisible("Each banner control shows a visible focus indicator."),
+    K.notObscured("The banner does not cover the element focused beneath it."),
+    K.targetSize("Banner controls are at least 24 by 24 CSS px, or have enough spacing."),
+    K.useColor("Selected or active choices are not shown by color alone."),
+    K.reflow("The banner reflows without horizontal scroll at 320 CSS px / 400% zoom."),
+    K.resize("Banner text scales to 200% without clipping or loss."),
+    K.headingsLabels("Button text describes the action (for example Accept all, Reject).")
+  ]},
+  { id: "images", label: "Images & icons", desc: "Photos, icons, informative graphics", checks: [
+    K.altSR("Informative images have appropriate alt; decorative images use empty alt or CSS backgrounds; SVG and icon graphics expose a name and role where needed."),
+    K.nonText("Meaningful icons and graphics meet 3:1 against their background."),
+    K.imagesOfText("Real text is used instead of images of text (logos excepted)."),
+    K.useColor("Images do not rely on color alone to convey meaning."),
+    K.reflow("Images scale and reflow at 320 CSS px / 400% zoom without forcing horizontal scroll."),
+    K.altContent("The alt conveys the same information or purpose as the image, is concise, and avoids image of or picture of.")
+  ]},
+  { id: "charts", label: "Graphics & charts", desc: "Data visualizations", checks: [
+    K.altSR("The chart has a text alternative describing its purpose; complex charts have a detailed description or an associated data table."),
+    K.infoRel("The underlying data is available in a machine-readable form (table or list)."),
+    K.keyboard("Interactive charts are keyboard operable, including any hover or tooltip data."),
+    K.contrast("Chart labels, legends, and axis text meet 4.5:1 (3:1 for large text)."),
+    K.nonText("Chart elements (lines, bars, slices, markers) meet 3:1."),
+    K.focusVisible("Interactive chart controls show a visible focus indicator."),
+    K.useColor("Data series and points are distinguishable without relying on color alone (understandable in grayscale)."),
+    K.reflow("The chart stays understandable at 320 CSS px / 400% zoom without forcing horizontal scroll."),
+    K.resize("Chart text scales to 200% without clipping or loss."),
+    K.altContent("The text alternative conveys the key insights or conclusions, not just the visual appearance.")
+  ]},
+  { id: "audio", label: "Audio-only content", desc: "Podcasts, audio players", checks: [
+    K.keyboard("Player controls (play, pause, stop) are keyboard operable."),
+    K.audioControl("Audio that plays automatically for more than 3 seconds can be paused or muted."),
+    K.nrv("Custom player controls expose role, name, and state."),
+    K.nonText("Player control icons and boundaries meet 3:1."),
+    K.focusVisible("Player controls show a visible focus indicator."),
+    K.targetSize("Player controls are at least 24 by 24 CSS px, or have enough spacing."),
+    K.transcript("A transcript conveys all spoken content and relevant non-speech audio, available on the page or via a clearly labeled link.")
+  ]},
+  { id: "videoonly", label: "Video-only content", desc: "Silent video, animation as video", checks: [
+    K.keyboard("Player controls are keyboard operable."),
+    K.pauseKb("If it auto-plays for more than 5 seconds, it can be paused or stopped."),
+    K.nrv("Custom player controls expose role, name, and state."),
+    K.nonText("Player control icons and boundaries meet 3:1."),
+    K.focusVisible("Player controls show a visible focus indicator."),
+    K.targetSize("Player controls are at least 24 by 24 CSS px, or have enough spacing."),
+    K.reflow("The video and its controls stay usable at 320 CSS px / 400% zoom without forcing horizontal scroll."),
+    K.transcript("A text alternative or description conveys the meaningful visual information (actions, scene changes, on-screen text), on the page or via a labeled link.")
+  ]},
+  { id: "multimedia", label: "Multimedia (video with sound)", desc: "Video with audio", checks: [
+    K.keyboard("Player controls are keyboard operable."),
+    K.audioControl("Auto-playing audio over 3 seconds can be paused or muted."),
+    K.nrv("Controls, including a captions toggle, expose role, name, and state."),
+    K.contrast("Caption text and on-screen player text meet 4.5:1 (3:1 for large text)."),
+    K.nonText("Player control icons and boundaries meet 3:1."),
+    K.focusVisible("Player controls show a visible focus indicator."),
+    K.targetSize("Player controls are at least 24 by 24 CSS px, or have enough spacing."),
+    K.useColor("Caption and visual information is not conveyed by color alone."),
+    K.reflow("The player and captions stay usable at 320 CSS px / 400% zoom without forcing horizontal scroll."),
+    K.resize("Caption text scales to 200% without clipping or loss."),
+    K.captions("Synchronized, accurate captions cover all dialogue and relevant non-speech audio."),
+    K.mediaAlt("Important visuals are described, or a full text alternative exists."),
+    K.audioDesc("Prerecorded video has audio description (that can be turned on where provided as a separate track).")
+  ]},
+  { id: "carousel", label: "Carousels & sliders", desc: "Rotating banners, sliders", checks: [
+    K.pauseKb("Auto-rotating content can be paused, stopped, or hidden."),
+    K.keyboard("Previous, next, pause, and slide-picker controls work with the keyboard."),
+    K.hoverFocus("Any hover or focus content is dismissable and persistent."),
+    K.nrv("Controls and current-slide state are exposed; only the active slide is exposed to assistive tech."),
+    K.infoRel("Slides are grouped in a region with an accessible name."),
+    K.contrast("Slide text meets 4.5:1 (3:1 for large text)."),
+    K.nonText("Controls, slide-picker dots, and the active indicator meet 3:1."),
+    K.focusVisible("Carousel controls show a visible focus indicator."),
+    K.targetSize("Controls and slide-picker dots are at least 24 by 24 CSS px, or have enough spacing."),
+    K.useColor("The active slide and selected indicator are not shown by color alone."),
+    K.reflow("The carousel reflows without horizontal scroll at 320 CSS px / 400% zoom."),
+    K.resize("Slide text scales to 200% without clipping or loss."),
+    K.headingsLabels("Slide-picker controls describe their position (for example Go to slide 2 of 5).")
+  ]},
+  { id: "alerts", label: "Alerts, status messages & toasts", desc: "Live regions, toasts, notifications", checks: [
+    K.keyboard("Any dismiss control is keyboard accessible."),
+    K.noTrap("Alerts do not trap focus unless implemented as a modal."),
+    K.status("The message is exposed via an appropriate live region (role=alert or aria-live) and announced without moving focus; multiple alerts do not interrupt excessively."),
+    K.nrv("Any dismiss control has an accessible name (for example Close alert)."),
+    K.contrast("Alert text meets 4.5:1 (3:1 for large text)."),
+    K.nonText("Status icons and the dismiss control meet 3:1."),
+    K.focusVisible("The dismiss control shows a visible focus indicator."),
+    K.targetSize("The dismiss control is at least 24 by 24 CSS px, or has enough spacing."),
+    K.useColor("Meaning (success, warning, error) is not conveyed by color or icon color alone."),
+    K.reflow("The alert reflows without horizontal scroll at 320 CSS px / 400% zoom."),
+    K.resize("Alert text scales to 200% without clipping or loss."),
+    K.timing("The message stays visible long enough to read, or can be manually dismissed.")
+  ]},
+  { id: "progress", label: "Progress indicators", desc: "Progress bars, spinners, steps", checks: [
+    K.nrv("Has an accessible name describing the process and a progressbar role; current, min, and max values are conveyed; an indeterminate spinner still tells the user processing is happening; the current step in a multi-step process is identified."),
+    K.status("Changes to the progress value are communicated to assistive tech."),
+    K.contrast("Any label or percentage text meets 4.5:1 (3:1 for large text)."),
+    K.nonText("The progress bar or track and fill meet 3:1."),
+    K.useColor("Progress, completion, or current step is not shown by color alone."),
+    K.reflow("The indicator stays usable at 320 CSS px / 400% zoom without forcing horizontal scroll."),
+    K.resize("Any indicator text scales to 200% without clipping or loss.")
+  ]},
+  { id: "loadmore", label: "Load more / infinite scroll", desc: "Load-more buttons, infinite scroll", checks: [
+    K.keyboard("The control is operable by keyboard."),
+    K.focusOrder("Focus is managed so the keyboard user reaches the newly inserted content in a logical order."),
+    K.status("Newly loaded content is announced (for example the number of new results) without moving focus unexpectedly."),
+    K.contrast("The control text meets 4.5:1 (3:1 for large text)."),
+    K.nonText("The control boundary and any icon meet 3:1."),
+    K.focusVisible("The control shows a visible focus indicator."),
+    K.targetSize("The control is at least 24 by 24 CSS px, or has enough spacing."),
+    K.resize("The control text scales to 200% without clipping or loss."),
+    K.onInput("Loading more content does not cause an unexpected context change unless the user initiated it.")
+  ]},
+  { id: "animation", label: "Animation & motion", desc: "Animations, parallax, motion", checks: [
+    K.focusOrder("Animation does not move keyboard focus unexpectedly, and focus stays visible during and after it."),
+    K.pauseVis("Moving, blinking, or auto-playing animation lasting more than 5 seconds can be paused, stopped, or hidden, and does not obscure content while active."),
+    K.flashes("Nothing flashes more than three times per second."),
+    K.contrast("Text within animated content stays at 4.5:1 (3:1 for large text) while in motion."),
+    K.sensory("Essential information is not conveyed by motion alone; it is available in another form.")
+  ]},
+  { id: "timelimits", label: "Time limits & sessions", desc: "Session timeouts, countdowns", checks: [
+    K.status("A timeout warning is announced to assistive tech in time to act."),
+    K.timing("Time limits can be turned off, adjusted, or extended, and the user is warned before a session times out.")
+  ]}
+];
+
+/* ===== Picker groups (display order) ===== */
+const GROUPS = [
+  { name: "Navigation & wayfinding", ids: ["nav", "breadcrumb", "pagination", "search", "filters"] },
+  { name: "Links & buttons", ids: ["links", "buttons", "toggles"] },
+  { name: "Forms & inputs", ids: ["text", "checkbox", "radio", "select", "customwidget", "dragdrop"] },
+  { name: "Disclosure & layered UI", ids: ["accordion", "tabs", "modal", "tooltip", "cookie"] },
+  { name: "Media & graphics", ids: ["images", "charts", "audio", "videoonly", "multimedia", "carousel"] },
+  { name: "Dynamic & feedback", ids: ["alerts", "progress", "loadmore", "animation", "timelimits"] }
+];
+
+const ALL = [PAGE].concat(COMPONENTS);
+const byId = function (id) { return ALL.filter(function (c) { return c.id === id; })[0]; };
+
+/* ===== Tiny DOM helper ===== */
+function el(tag, attrs, kids) {
+  const n = document.createElement(tag);
+  if (attrs) {
+    for (const k in attrs) {
+      if (attrs[k] == null) continue;
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    }
+  }
+  if (kids != null) {
+    (Array.isArray(kids) ? kids : [kids]).forEach(function (c) {
+      if (c == null) return;
+      n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+  }
+  return n;
+}
+
+/* ===== State + persistence ===== */
+const STORE = "a11y-matrix-v2";
+const selected = new Set();
+const pageInput = document.getElementById("page-name");
+const auditorInput = document.getElementById("auditor");
+
+function persist() {
+  try {
+    localStorage.setItem(STORE, JSON.stringify({
+      page: pageInput.value, auditor: auditorInput.value, sel: Array.from(selected)
+    }));
+  } catch (e) { /* storage may be unavailable; ignore */ }
+}
+function restore() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { s = {}; }
+  if (s.page) pageInput.value = s.page;
+  if (s.auditor) auditorInput.value = s.auditor;
+  if (Array.isArray(s.sel)) s.sel.forEach(function (id) { if (byId(id)) selected.add(id); });
+}
+
+/* ===== Build the component picker ===== */
+function buildPicker() {
+  const grid = document.getElementById("component-grid");
+
+  const pageWrap = el("div", { class: "pick-group" }, [
+    el("div", { class: "grid" }, [
+      el("label", { class: "opt locked" }, [
+        el("input", { type: "checkbox", checked: "checked", disabled: "disabled", "aria-label": "Page (always included)" }),
+        el("span", null, [
+          el("span", { class: "label" }, [PAGE.label, el("span", { class: "tag-always" }, "always")]),
+          el("span", { class: "desc" }, PAGE.desc)
+        ])
+      ])
+    ])
+  ]);
+  grid.appendChild(pageWrap);
+
+  GROUPS.forEach(function (g) {
+    const sec = el("div", { class: "pick-group" }, [el("h3", null, g.name)]);
+    const gg = el("div", { class: "grid" });
+    g.ids.forEach(function (id) {
+      const c = byId(id);
+      const input = el("input", { type: "checkbox", value: id });
+      if (selected.has(id)) input.checked = true;
+      input.addEventListener("change", function () {
+        if (input.checked) selected.add(id); else selected.delete(id);
+        persist();
+      });
+      gg.appendChild(el("label", { class: "opt" }, [
+        input,
+        el("span", null, [
+          el("span", { class: "label" }, c.label),
+          el("span", { class: "desc" }, c.desc)
+        ])
+      ]));
+    });
+    sec.appendChild(gg);
+    grid.appendChild(sec);
+  });
+}
+
+/* ===== Rows + checks ===== */
+function selectedRows() {
+  const rows = [PAGE];
+  COMPONENTS.forEach(function (c) { if (selected.has(c.id)) rows.push(c); });
+  return rows;
+}
+function checksFor(row, pass) {
+  return row.checks.filter(function (c) { return c.pass === pass; });
+}
+
+/* ===== Check list item (for drill-down and print appendix) ===== */
+function critItem(c) {
+  const cbId = "ck-" + Math.random().toString(36).slice(2);
+  const head = el("div", { class: "crit-head" });
+  if (c.sc) head.appendChild(el("span", { class: "sc-num" }, c.sc));
+  head.appendChild(el("label", { class: "sc-name", "for": cbId }, c.name));
+  if (c.level) {
+    const badgeClass = c.isNew ? "new" : c.level;
+    const badgeText = c.isNew ? c.level + " new in 2.2" : "Level " + c.level;
+    head.appendChild(el("span", { class: "badge " + badgeClass }, badgeText));
+  }
+  return el("li", null, [
+    el("input", { type: "checkbox", id: cbId }),
+    el("div", null, [head, el("p", { class: "crit-check" }, c.check)])
+  ]);
+}
+
+/* ===== Drill-down ===== */
+const drill = document.getElementById("drill");
+let activeBtn = null;
+
+function closeDrill(returnFocus) {
+  drill.hidden = true;
+  drill.innerHTML = "";
+  if (activeBtn) {
+    activeBtn.setAttribute("aria-expanded", "false");
+    if (returnFocus) activeBtn.focus();
+    activeBtn = null;
+  }
+}
+function openCell(btn, row, pass) {
+  if (activeBtn && activeBtn !== btn) activeBtn.setAttribute("aria-expanded", "false");
+  activeBtn = btn;
+  btn.setAttribute("aria-expanded", "true");
+
+  const items = checksFor(row, pass);
+  drill.innerHTML = "";
+  const h = el("h3", { tabindex: "-1" }, row.label + ": " + pass);
+  const ul = el("ul", { class: "checks" });
+  items.forEach(function (c) { ul.appendChild(critItem(c)); });
+  drill.appendChild(h);
+  drill.appendChild(el("p", { class: "drill-sub" }, items.length + " check" + (items.length === 1 ? "" : "s") + " to perform in this cell."));
+  drill.appendChild(ul);
+  drill.appendChild(el("button", {
+    type: "button", class: "btn-ghost drill-close",
+    onClick: function () { closeDrill(true); }
+  }, "Close checklist"));
+  drill.hidden = false;
+  h.focus();
+}
+
+/* ===== Render matrix ===== */
+const outPanel = document.getElementById("output-panel");
+const matrixHost = document.getElementById("matrix");
+const summary = document.getElementById("summary");
+
+function renderMatrix() {
+  const rows = selectedRows();
+  closeDrill(false);
+  matrixHost.innerHTML = "";
+
+  const table = el("table", { class: "matrix" });
+  table.appendChild(el("caption", null, "Rows are components on the page. Columns are testing passes. Cells show the checks to perform, or n/a where a pass does not apply."));
+
+  const thead = el("thead");
+  const hr = el("tr");
+  hr.appendChild(el("th", { scope: "col" }, "Component"));
+  PASSES.forEach(function (p) { hr.appendChild(el("th", { scope: "col" }, p)); });
+  thead.appendChild(hr);
+  table.appendChild(thead);
+
+  const tbody = el("tbody");
+  let todoCells = 0, naCells = 0, totalChecks = 0;
+
+  rows.forEach(function (row) {
+    const tr = el("tr", row.always ? { class: "page-row" } : null);
+    tr.appendChild(el("th", { scope: "row" }, row.label));
+    PASSES.forEach(function (p) {
+      const items = checksFor(row, p);
+      if (!items.length) {
+        naCells++;
+        tr.appendChild(el("td", { class: "na", title: "Not applicable" }, "n/a"));
+      } else {
+        todoCells++;
+        totalChecks += items.length;
+        const btn = el("button", {
+          type: "button",
+          "aria-expanded": "false",
+          "aria-label": items.length + " check" + (items.length === 1 ? "" : "s") + " for " + row.label + ", " + p + " pass. Open checklist."
+        }, String(items.length));
+        btn.addEventListener("click", function () {
+          if (activeBtn === btn && !drill.hidden) { closeDrill(true); }
+          else { openCell(btn, row, p); }
+        });
+        tr.appendChild(el("td", { class: "todo" }, btn));
+      }
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  matrixHost.appendChild(table);
+
+  summary.innerHTML = "";
+  summary.appendChild(el("span", { class: "count" }, String(todoCells)));
+  summary.appendChild(document.createTextNode(" cells to test (" + totalChecks + " checks) and "));
+  summary.appendChild(el("span", { class: "count" }, String(naCells)));
+  summary.appendChild(document.createTextNode(" not applicable, across " + rows.length + " rows and " + PASSES.length + " passes."));
+
+  renderMeta();
+  renderAppendix(rows);
+}
+
+function planBits() {
+  const name = pageInput.value.trim();
+  const who = auditorInput.value.trim();
+  const today = new Date().toISOString().slice(0, 10);
+  const bits = [];
+  if (name) bits.push("Page: " + name);
+  if (who) bits.push("Auditor: " + who);
+  bits.push("Built: " + today);
+  return bits;
+}
+function renderMeta() {
+  document.getElementById("plan-meta").textContent = planBits().join("   ·   ");
+}
+
+/* ===== Print appendix (all cells, full checklists) ===== */
+function renderAppendix(rows) {
+  const ap = document.getElementById("appendix");
+  ap.innerHTML = "";
+  ap.appendChild(el("h2", null, "Detailed checklists"));
+  rows.forEach(function (row) {
+    const rowWrap = el("div", { class: "ap-row" }, [el("h3", null, row.label)]);
+    let any = false;
+    PASSES.forEach(function (p) {
+      const items = checksFor(row, p);
+      if (!items.length) return;
+      any = true;
+      const pass = el("div", { class: "ap-pass" }, [el("h4", null, p)]);
+      const ul = el("ul", { class: "checks" });
+      items.forEach(function (c) { ul.appendChild(critItem(c)); });
+      pass.appendChild(ul);
+      rowWrap.appendChild(pass);
+    });
+    if (any) ap.appendChild(rowWrap);
+  });
+}
+
+/* ===== CSV export ===== */
+function csvCell(v) {
+  if (/[",\r\n]/.test(v)) return '"' + v.replace(/"/g, '""') + '"';
+  return v;
+}
+function downloadCSV() {
+  const rows = selectedRows();
+  const lines = [];
+  lines.push(["Component"].concat(PASSES).map(csvCell).join(","));
+  rows.forEach(function (row) {
+    const line = [row.label];
+    PASSES.forEach(function (p) {
+      line.push(checksFor(row, p).length ? "" : "n/a");
+    });
+    lines.push(line.map(csvCell).join(","));
+  });
+  const csv = lines.join("\r\n");
+  const slug = (pageInput.value.trim() || "page").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "page";
+  const fname = "coverage-matrix-" + slug + "-" + new Date().toISOString().slice(0, 10) + ".csv";
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = el("a", { href: url, download: fname });
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+
+/* ===== Wire up ===== */
+const form = document.getElementById("builder");
+form.addEventListener("submit", function (e) {
+  e.preventDefault();
+  persist();
+  outPanel.hidden = false;
+  renderMatrix();
+  outPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+pageInput.addEventListener("input", persist);
+auditorInput.addEventListener("input", persist);
+document.getElementById("print-btn").addEventListener("click", function () { window.print(); });
+document.getElementById("csv-btn").addEventListener("click", downloadCSV);
+
+restore();
+buildPicker();
+</script>
+</body>
+</html>
